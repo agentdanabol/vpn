@@ -1,0 +1,23 @@
+# =============================================================================
+# Exit Server - Docker Compose (alternative to direct 3X-UI install)
+# Use this if you prefer Docker-based deployment
+# =============================================================================
+# Usage:
+#   1. Copy .env.example to .env and fill in values
+#   2. docker compose up -d
+# =============================================================================
+
+services:
+  3x-ui:
+    image: ghcr.io/mhsanaei/3x-ui:latest
+    container_name: 3x-ui
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./3x-ui-data:/etc/x-ui
+      - ./xray-configs:/root/xray-configs
+    environment:
+      - XRAY_VMESS_AEAD_FORCED=false
+    # tty is needed for 3x-ui interactive setup
+    tty: true
+    stdin_open: true

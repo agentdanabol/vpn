@@ -1,0 +1,100 @@
+{
+  "_comment": [
+    "Этот файл — справочник доменов и IP, которые relay отправляет через exit-сервер.",
+    "Всё остальное выходит напрямую через российский IP relay-сервера.",
+    "",
+    "Формат доменов в Xray routing:",
+    "  domain:example.com    — точное совпадение + все поддомены (*.example.com)",
+    "  full:exact.example.com — только точное совпадение",
+    "  regexp:.*\\.example\\.  — регулярное выражение",
+    "  geosite:youtube       — встроенный список (community-maintained, обновляется с Xray)",
+    "",
+    "Формат IP:",
+    "  geoip:us              — все IP диапазоны страны",
+    "  1.2.3.0/24            — конкретная подсеть",
+    "",
+    "Чтобы применить изменения после редактирования relay-config.json:",
+    "  x-ui restart",
+    "  или: systemctl restart x-ui"
+  ],
+
+  "domains_via_exit": {
+    "_comment": "Эти домены пойдут через зарубежный exit-сервер",
+
+    "geosite_lists": [
+      "geosite:youtube       — YouTube + все CDN (googlevideo, ytimg, ggpht)",
+      "geosite:google        — Google сервисы (поиск, maps, drive, etc.)",
+      "geosite:facebook      — Facebook + Messenger + WhatsApp",
+      "geosite:twitter       — Twitter/X + twimg + t.co",
+      "geosite:instagram     — Instagram + CDN",
+      "geosite:tiktok        — TikTok",
+      "geosite:linkedin      — LinkedIn",
+      "geosite:discord       — Discord + CDN",
+      "geosite:spotify       — Spotify + scdn.co",
+      "geosite:netflix       — Netflix + nflxvideo",
+      "geosite:openai        — ChatGPT + OpenAI API",
+      "geosite:github        — GitHub + githubusercontent"
+    ],
+
+    "manual_domains": [
+      "domain:claude.ai              — Claude (Anthropic) web app",
+      "domain:claude.com             — Claude (new domain)",
+      "domain:anthropic.com          — Anthropic",
+      "domain:notion.so              — Notion",
+      "domain:notion.site            — Notion public pages",
+      "domain:notionusercontent.com  — Notion uploads",
+      "domain:medium.com             — Medium",
+      "domain:reddit.com             — Reddit",
+      "domain:redd.it                — Reddit short links",
+      "domain:redditmedia.com        — Reddit CDN",
+      "domain:bbc.com                — BBC",
+      "domain:bbci.co.uk             — BBC CDN",
+      "domain:telegraph.co.uk        — The Telegraph",
+      "domain:reuters.com            — Reuters",
+      "domain:docker.io              — Docker Hub",
+      "domain:docker.com             — Docker",
+      "domain:npmjs.org              — npm registry",
+      "domain:npmjs.com              — npm",
+      "domain:pypi.org               — Python packages",
+      "domain:hub.docker.com         — Docker Hub web"
+    ],
+
+    "how_to_add_more": [
+      "1. Откройте 3X-UI → Xray Settings → JSON config",
+      "2. В routing.rules найдите правило с outboundTag: exit-vless и type: domain",
+      "3. Добавьте новый домен в массив domain, например: \"domain:example.com\"",
+      "4. Сохраните и перезапустите: x-ui restart",
+      "",
+      "Или через SSH:",
+      "  nano ~/xray-configs/relay-config.json",
+      "  # добавить домен в routing.rules[1].domain",
+      "  x-ui restart"
+    ]
+  },
+
+  "ip_ranges_via_exit": {
+    "_comment": "IP этих стран пойдут через exit (на случай если домен не в списке, но IP зарубежный)",
+    "geoip_countries": [
+      "geoip:us — США",
+      "geoip:gb — Великобритания",
+      "geoip:de — Германия",
+      "geoip:nl — Нидерланды",
+      "geoip:fr — Франция"
+    ],
+
+    "note": [
+      "geoip правила срабатывают ПОСЛЕ domain правил.",
+      "domainStrategy: IPIfNonMatch означает:",
+      "  1. Сначала проверяются domain-правила",
+      "  2. Если домен не совпал ни с одним правилом,",
+      "     Xray резолвит его в IP и проверяет geoip правила",
+      "  3. Если IP тоже не совпал — трафик идёт через default outbound (direct)",
+      "",
+      "Это значит: даже если вы забыли добавить домен в список,",
+      "но его IP принадлежит US/GB/DE/NL/FR — трафик всё равно пойдёт через exit.",
+      "",
+      "ВАЖНО: если это создаёт проблемы (например, CDN с немецкими IP",
+      "для российских сервисов), уберите ненужные geoip записи."
+    ]
+  }
+}
